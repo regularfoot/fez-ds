@@ -25,9 +25,15 @@ Each screen is 256 × 192 pixels. The port uses prepared views, a limited palett
 2. Select your installed copy of FEZ 1.12 or the folder containing its four PAK files. To use a Mac app, choose the directory containing FEZ.app. Choose a local destination with at least 4 GiB free.
 3. Click **Build DS + DSi** and leave the app open. Preparing the world can take an hour or more. The builder checks both files and saves them in a new directory containing `FEZ-DS.nds`, `FEZ-DSi.nds` and `SHA256SUMS`. Rebuilding creates a separate directory. A log is saved beside it.
 
-I tested the Windows tools under Wine and the Intel Mac tools under Rosetta, using previously converted files for part of the build. Full builds on a Windows PC and an Intel Mac still need testing.
-
 All conversion runs offline. No Python, SDK or compiler installation is needed. Windows requires the system `tar.exe` with CAB support. You can also [build from source](https://github.com/regularfoot/fez-ds#build-from-your-game), including the option to combine languages from two editions.
+
+| Download | Verification |
+| --- | --- |
+| Apple silicon | Native macOS. A clean build from FEZ 1.12 through the app produced both verified cartridges. |
+| Intel Mac | Tested through Rosetta. The tools rebuilt the village, sound, opening and turns using previously imported data and prepared room geometry. |
+| Windows x64 | Tested through Wine with a temporary bsdtar. The tools converted selected resources and built both cartridges using previously converted data, including the music and room geometry. |
+
+Both x64 checks included the app window, packing and cartridge verification. I haven't tested the complete conversion on a native Intel Mac or a Windows PC.
 
 [Which file should I copy?](#choose-a-build)
 

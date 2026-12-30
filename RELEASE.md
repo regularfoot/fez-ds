@@ -10,13 +10,28 @@ A two-screen homebrew adaptation for DS, DS Lite and DSi. Turn the world with L 
 2. Select your installed copy of FEZ 1.12 or the folder containing its four PAK files. To use a Mac app, choose the directory containing FEZ.app. Choose a local destination with at least 4 GiB free.
 3. Click **Build DS + DSi** and leave the app open. Preparing the world can take an hour or more. The builder checks both files and saves them in a new directory containing `FEZ-DS.nds`, `FEZ-DSi.nds` and `SHA256SUMS`. Rebuilding creates a separate directory. A log is saved beside it.
 
-I tested the Windows tools under Wine and the Intel Mac tools under Rosetta, using previously converted files for part of the build. Full builds on a Windows PC and an Intel Mac still need testing.
-
 All conversion runs offline. No Python, SDK or compiler installation is needed. Windows requires the system `tar.exe` with CAB support. You can also [build from source](https://github.com/regularfoot/fez-ds#build-from-your-game), including the option to combine languages from two editions.
 
-The original [source kit](https://github.com/regularfoot/fez-ds/releases/download/v1.0.0/fez-ds-v1.0.0.zip) and [source checksum](https://github.com/regularfoot/fez-ds/releases/download/v1.0.0/SHA256SUMS) are unchanged. No game assets or playable ROMs are included.
+| Download | Verification |
+| --- | --- |
+| Apple silicon | Native macOS. A clean build from FEZ 1.12 through the app produced both verified cartridges. |
+| Intel Mac | Tested through Rosetta. The tools rebuilt the village, sound, opening and turns using previously imported data and prepared room geometry. |
+| Windows x64 | Tested through Wine with a temporary bsdtar. The tools converted selected resources and built both cartridges using previously converted data, including the music and room geometry. |
 
-## Choose a cartridge
+Both x64 checks included the app window, packing and cartridge verification. I haven't tested the complete conversion on a native Intel Mac or a Windows PC.
+
+## Download and install
+
+Download **fez-ds-v1.0.0.zip** and **SHA256SUMS**. The ZIP contains the source and local installer. Supply your own FEZ 1.12 installation. All game data, including the banner art, is processed locally. No game files or playable cartridges are distributed.
+
+On macOS, install the [build requirements](https://github.com/regularfoot/fez-ds/blob/v1.0.0/README.md#build-from-your-game), then run these commands in the download directory. Change the FEZ path to match your installation.
+
+```sh
+shasum -a 256 -c SHA256SUMS
+unzip fez-ds-v1.0.0.zip
+cd fez-ds-v1.0.0
+python3 install.py "/Applications/FEZ.app" --output "$HOME/FEZ-DS-v1"
+```
 
 - **DSi** — Put the locally generated `FEZ-DSi.nds` in `/roms/`, create `/roms/saves/` if needed and run in DSi mode from TWiLight Menu++. This build uses extra memory for caching.
 - **DS / DS Lite** — Use `FEZ-DS.nds` with a loader supporting direct Slot-1 reads and 8 KiB EEPROM emulation. There is no DLDI driver. Physical flashcart compatibility is unverified.
@@ -28,4 +43,4 @@ The DS screens run at 256 × 192. Lighting, water, shadows and effects have been
 
 Scripted testing covered the 32-cube ending, New Game+, 64 cubes, the second ending and cold reloads. Emulator checks used a virtual storage interface. Earlier development builds were tested on a DSi, including lid sleep and wake. **The final builds still need verification on physical hardware**, especially launching, saving and waking after a long sleep.
 
-See the [README](https://github.com/regularfoot/fez-ds/blob/main/README.md) for controls, filenames, local conversion and limitations. Please keep generated game files and personal saves private.
+See the [README](https://github.com/regularfoot/fez-ds/blob/v1.0.0/README.md) for controls, filenames, local conversion and limitations. Please keep generated game files and personal saves private.
