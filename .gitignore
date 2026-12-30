@@ -16,3 +16,6 @@
 __pycache__/
 .DS_Store
 ._*
+
+!desktop/firmware/campaign/game.bin
+!desktop/firmware/dsi/game.bin

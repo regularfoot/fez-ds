@@ -1,0 +1,76 @@
+name: Build offline desktop tools
+on:
+  workflow_dispatch:
+  push:
+    branches: [desktop-builders]
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: make diffutils mingw-w64-ucrt-x86_64-gcc
+      - name: Fetch and verify the source tools
+        shell: bash
+        run: |
+          set -eu
+          git config --global core.autocrlf false
+          git init -q shared
+          git -C shared fetch --quiet --depth=1 --no-tags https://github.com/regularfoot/fez-3ds.git 842b51b9c937249f9d540b28922fdfeeac8e957f
+          git -C shared checkout -q --detach FETCH_HEAD
+          test "$(git -C shared rev-parse HEAD)" = 842b51b9c937249f9d540b28922fdfeeac8e957f
+          python desktop/fetch.py
+      - if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: sh desktop/deps.sh
+      - if: runner.os == 'macOS'
+        run: sh desktop/deps.sh
+      - name: Compile native packers
+        shell: bash
+        run: |
+          set -eu
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            export PATH="/c/msys64/ucrt64/bin:$PATH"
+            export CXX="C:/msys64/ucrt64/bin/g++.exe"
+          fi
+          export LZ4_ROOT=lz4
+          python desktop/host.py
+      - if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          set -eu
+          sh shared/tools/importer_ffmpeg.sh --extra-ldflags=-static
+          cp ffmpeg-7.1.3/ffmpeg.exe bin/
+          gcc -municode -mwindows -O2 -static desktop/launcher.c -o launcher.exe
+      - if: runner.os == 'macOS'
+        run: |
+          set -eu
+          sh shared/tools/importer_ffmpeg.sh
+          cp ffmpeg-7.1.3/ffmpeg bin/
+          cc -O2 desktop/launcher.c -o launcher
+      - name: Package and exercise the offline builder
+        run: python desktop/package.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: builder-${{ matrix.os }}
+          path: FEZ-DS-Builder-*.zip
+          if-no-files-found: error
+          retention-days: 7
