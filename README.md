@@ -4,22 +4,36 @@
 
 Explore the village on the top screen, trace your route on the lower screen and turn the world with the shoulder buttons. FEZ DS is an independent homebrew adaptation for Nintendo DS, DS Lite and DSi.
 
-**This download is a source kit and a desktop installer.** Supply your own copy of FEZ 1.12. The installer converts it on your computer, builds two private cartridges and verifies their contents. The download contains no game assets or playable ROM.
+Use your own copy of FEZ 1.12 to build both cartridges locally. The downloads contain no game assets or playable ROMs.
 
 ## What you can play
 
 - Follow the main adventure, return in New Game+ and look for all 64 cubes. Both endings have been exercised with scripted inputs.
 - Jump between platforms, turn corners in mid-air and solve perspective puzzles. The lower screen shows the map, inventory and counters. Drag on it to look around without using the D-pad.
 - Choose Original or 2× scale, keep three profiles and resume from autosaves. The game retains your progress separately from the safe position used for respawns.
-- Hear the local soundtrack and surface-specific footsteps on grass, stone, metal and wood. Language choices depend on your edition of FEZ.
+- Hear the local soundtrack and surface-specific footsteps on grass, stone, metal and wood. The port supports up to ten languages across editions. After you receive the glasses in New Game+, press START and then X for first-person view.
 
 ## What changes on a handheld
 
 Each screen is 256 × 192 pixels. The port uses prepared views, a limited palette and simplified lighting, skies, water, shadows and particles. World turns use a smaller set of intermediate views. First-person exploration uses sampled positions. Text and scenes are laid out for the smaller displays. Music is prepared locally as mono IMA ADPCM streams with fewer simultaneous layers. Timing and visual detail can differ from the desktop game, especially during turns and cinematics. Performance depends on the scene, hardware and storage.
 
+## Build on your computer
+
+[Mac with Apple silicon](https://github.com/regularfoot/fez-ds/releases/download/v1.0.0/FEZ-DS-Builder-v1.0.0-macOS-Apple-Silicon.zip) · [Mac with Intel](https://github.com/regularfoot/fez-ds/releases/download/v1.0.0/FEZ-DS-Builder-v1.0.0-macOS-Intel.zip) · [Windows 10/11 x64](https://github.com/regularfoot/fez-ds/releases/download/v1.0.0/FEZ-DS-Builder-v1.0.0-Windows-x64.zip) · [Checksums](https://github.com/regularfoot/fez-ds/releases/download/v1.0.0/Builders-SHA256SUMS.txt)
+
+1. Download the ZIP for your computer and extract **the entire folder**. On Windows choose a short path such as `C:\FEZ`. Open **FEZ DS Builder**. These independent builds have no verified publisher or Apple notarization.
+2. Select your installed copy of FEZ 1.12 or the folder containing its four PAK files. To use a Mac app, choose the directory containing FEZ.app. Choose a local destination with at least 4 GiB free.
+3. Click **Build DS + DSi** and leave the app open. Preparing the world can take an hour or more. The builder checks both files and saves them in a new directory containing `FEZ-DS.nds`, `FEZ-DSi.nds` and `SHA256SUMS`. Rebuilding creates a separate directory. A log is saved beside it.
+
+I tested the Windows tools under Wine and the Intel Mac tools under Rosetta, using previously converted files for part of the build. Full builds on a Windows PC and an Intel Mac still need testing.
+
+All conversion runs offline. No Python, SDK or compiler installation is needed. Windows requires the system `tar.exe` with CAB support. You can also [build from source](https://github.com/regularfoot/fez-ds#build-from-your-game), including the option to combine languages from two editions.
+
+[Which file should I copy?](#choose-a-build)
+
 ## Build from your game
 
-The tested host is macOS. Allow at least 4 GiB of free space on the output volume. Keep the computer online for the initial source downloads. Game data stays local.
+These steps are for the source kit. The tested host is macOS. Allow at least 4 GiB of free space on the output volume. Keep the computer online for the initial source downloads. Game data stays local.
 
 1. Install Python 3.11 or later, Git, GNU Make, a C++17 host compiler, bsdtar, FFmpeg and the LZ4 development library. On macOS, use the Command Line Tools and install any missing packages, for example `brew install python ffmpeg lz4`. Set `LZ4_ROOT` to the LZ4 prefix if it is outside the default locations.
 2. Put the Arm bare-metal GCC toolchain (including G++, assembler and objcopy) and [ndstool](https://github.com/devkitPro/ndstool) on your PATH. The build uses the `arm-none-eabi-` prefix. The tested tools include GCC 16.2.0 and ndstool 2.3.1.
