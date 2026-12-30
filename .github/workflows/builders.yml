@@ -1,6 +1,11 @@
 name: Build offline desktop tools
 on:
   workflow_dispatch:
+    inputs:
+      include_macos:
+        description: Also build Apple silicon and Intel packages
+        type: boolean
+        default: true
   push:
     branches: [desktop-builders]
 permissions:
@@ -10,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2022, macos-15-intel]
+        os: ${{ fromJSON(inputs.include_macos && '["windows-latest","macos-15","macos-15-intel"]' || '["windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     env:
@@ -40,17 +45,17 @@ jobs:
           python desktop/fetch.py
       - if: runner.os == 'Windows'
         shell: msys2 {0}
-        run: sh desktop/deps.sh
+        run: |
+          set -eu
+          sh desktop/deps.sh
+          cygpath -w /ucrt64/bin >> "$(cygpath -u "$GITHUB_PATH")"
+          echo "CXX=$(cygpath -m /ucrt64/bin/g++.exe)" >> "$(cygpath -u "$GITHUB_ENV")"
       - if: runner.os == 'macOS'
         run: sh desktop/deps.sh
       - name: Compile native packers
         shell: bash
         run: |
           set -eu
-          if [[ "$RUNNER_OS" == Windows ]]; then
-            export PATH="/c/msys64/ucrt64/bin:$PATH"
-            export CXX="C:/msys64/ucrt64/bin/g++.exe"
-          fi
           export LZ4_ROOT=lz4
           python desktop/host.py
       - if: runner.os == 'Windows'
