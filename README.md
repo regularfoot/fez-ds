@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/fez-ds.svg" width="460" alt="FEZ DS"></p>
+
 # FEZ DS
 
 Explore the village on the top screen, trace your route on the lower screen and turn the world with the shoulder buttons. FEZ DS is an independent homebrew adaptation for Nintendo DS, DS Lite and DSi.
