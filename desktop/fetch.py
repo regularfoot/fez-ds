@@ -32,3 +32,6 @@ if __name__ == "__main__":
         "537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b")
     get("ndstool.tar.gz", "https://codeload.github.com/devkitPro/ndstool/tar.gz/76e8b681bb225d945a48852821e03114e6c7ce1c",
         "6db5f7d7846961c2b091e17f5ec8a1b60c1e6307abf12bef73b36ee04051b418")
+    if sys.platform == "win32":
+        from ndstool_win import adapt
+        adapt(next(Path.cwd().glob("ndstool-*/source/ndstree.cpp")))

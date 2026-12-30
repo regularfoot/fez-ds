@@ -45,6 +45,7 @@ for name,source in {
     "ndstool.tar.gz":external/"ndstool.tar.gz",
     "ndstool-GPL.txt":next(external.glob("ndstool-*/COPYING")),
     "deps.sh":Path("desktop/deps.sh"),
+    "ndstool_win.py":Path("desktop/ndstool_win.py"),
 }.items():
     shutil.copyfile(source,licenses/name)
 shutil.copyfile("desktop/Readme.txt",out/"Readme.txt")

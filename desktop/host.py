@@ -109,7 +109,7 @@ def compile_one(job):
     target = BUILD/(name + ('.exe' if WIN else ''))
     cmd = [CXX, '-std=c++17', '-Isrc/house', '-Ishared/source', *flags.split()]
     if WIN:
-        cmd += ['-static', '-Wl,--stack,67108864', '-D__USE_MINGW_ANSI_STDIO=1',
+        cmd += ['-static', '-Wl,--stack,67108864', '-D_USE_MATH_DEFINES', '-include', 'cmath',
                 '-ffile-prefix-map='+str(Path.cwd())+'=.']
     if compress:
         cmd += ['-I'+str(LZ4/'include')]

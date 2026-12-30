@@ -6,8 +6,6 @@ on:
         description: Also build Apple silicon and Intel packages
         type: boolean
         default: true
-  push:
-    branches: [desktop-builders]
 permissions:
   contents: read
 jobs:

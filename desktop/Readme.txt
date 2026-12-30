@@ -23,6 +23,7 @@ The user's copy supplies the game data, including the banner and audio.
 Keep generated files private. No game assets or playable ROMs are included.
 See Licenses for notices and the separate FFmpeg and ndstool source archives.
 FFmpeg uses importer_ffmpeg.sh (Windows adds --extra-ldflags=-static).
+Windows applies ndstool_win.py to ndstree.cpp for Unicode directories.
 ndstool is built separately with deps.sh. Both tools can be replaced under
 kit/bin (Contents/Resources/kit/bin inside the macOS app).
 
