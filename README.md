@@ -19,7 +19,7 @@ Each screen is 256 × 192 pixels. The port uses prepared views, a limited palett
 
 ## Build on your computer
 
-[Mac with Apple silicon](https://github.com/regularfoot/fez-ds/releases/download/v1.0.0/FEZ-DS-Builder-v1.0.0-macOS-Apple-Silicon.zip) · [Mac with Intel](https://github.com/regularfoot/fez-ds/releases/download/v1.0.0/FEZ-DS-Builder-v1.0.0-macOS-Intel.zip) · [Windows 10/11 x64](https://github.com/regularfoot/fez-ds/releases/download/v1.0.0/FEZ-DS-Builder-v1.0.0-Windows-x64.zip) · [Checksums](https://github.com/regularfoot/fez-ds/releases/download/v1.0.0/Builders-SHA256SUMS.txt)
+[Mac with Apple silicon](https://github.com/regularfoot/fez-ds/releases/download/v1.0.1/FEZ-DS-Builder-v1.0.1-macOS-Apple-Silicon.zip) · [Mac with Intel](https://github.com/regularfoot/fez-ds/releases/download/v1.0.1/FEZ-DS-Builder-v1.0.1-macOS-Intel.zip) · [Windows 10/11 x64](https://github.com/regularfoot/fez-ds/releases/download/v1.0.1/FEZ-DS-Builder-v1.0.1-Windows-x64.zip) · [Checksums](https://github.com/regularfoot/fez-ds/releases/download/v1.0.1/Builders-SHA256SUMS.txt)
 
 1. Download the ZIP for your computer and extract **the entire folder**. On Windows choose a short path such as `C:\FEZ`. Open **FEZ DS Builder**. These independent builds have no verified publisher or Apple notarization.
 2. Select your installed copy of FEZ 1.12 or the folder containing its four PAK files. To use a Mac app, choose the directory containing FEZ.app. Choose a local destination with at least 4 GiB free.
@@ -27,13 +27,7 @@ Each screen is 256 × 192 pixels. The port uses prepared views, a limited palett
 
 All conversion runs offline. No Python, SDK or compiler installation is needed. Windows requires the system `tar.exe` with CAB support. You can also [build from source](https://github.com/regularfoot/fez-ds#build-from-your-game), including the option to combine languages from two editions.
 
-| Download | Verification |
-| --- | --- |
-| Apple silicon | Native macOS. A clean build from FEZ 1.12 through the app produced both verified cartridges. |
-| Intel Mac | Tested through Rosetta. The tools rebuilt the village, sound, opening and turns using previously imported data and prepared room geometry. |
-| Windows x64 | Tested through Wine with a temporary bsdtar. The tools converted selected resources and built both cartridges using previously converted data, including the music and room geometry. |
-
-Both x64 checks included the app window, packing and cartridge verification. I haven't tested the complete conversion on a native Intel Mac or a Windows PC.
+Both macOS apps passed the window and cartridge packaging checks, on Apple silicon natively and Intel via Rosetta. The Windows archive uses the same verified game templates. Its executable and conversion tools match the previous Wine-tested package byte for byte. The updated Windows package has not been run on Windows or Wine.
 
 [Which file should I copy?](#choose-a-build)
 
@@ -63,7 +57,7 @@ Use `python3 install.py --help` for options. You can add `--extra-language "/pat
 
 ## Saves
 
-On the DSi SD card, keep the exact ROM filenames. Both builds create their save files in `/roms/saves/` as you play.
+For launchers that pass the SD path, you can also use subfolders with spaces and Unicode names. Otherwise keep the filenames and paths above. Both builds create their save files in `/roms/saves/` as you play.
 
 | Build | Slot 1 | Slot 2 | Slot 3 |
 | --- | --- | --- | --- |
@@ -93,6 +87,6 @@ Close the lid to suspend play. The game turns off both backlights and stops audi
 
 ## Verification and credits
 
-The release has been exercised in a desktop gameplay harness and with emulation. Earlier development builds were tested on a DSi, including lid sleep and wake. The final build still needs hardware verification. Check the [release notes](RELEASE.md) for coverage and [notices](NOTICE.md) for attribution and dependencies.
+The release has been exercised in a desktop gameplay harness and with emulation. Earlier development builds were tested on a DSi, including lid sleep and wake. The maintainer also playtested this update on a console. Check the [release notes](RELEASE.md) for coverage and [notices](NOTICE.md) for attribution and dependencies.
 
 FEZ was created by Polytron. This fan project is independent of Polytron and Nintendo. Please do not attach converted content, cartridges or personal save files to public issues.

@@ -480,7 +480,7 @@ struct Viewer {
         unsigned slot=bank.tileSlot(n);
         auto& tile=bank.slots?bank.pool[slot]:tiles.raw;
         if(!bank.slots||bank.ids[slot]!=n){
-            if(!turns::tileDecode(bank.compressed(t,tiles.input),t.bytes,(uint8_t*)&tile,sizeof tile))fault(9);
+            if(!turns::tileDecode(bank.compressed(t,tiles.input,sceneScale==1024?left:WorldBank::NoClip,top),t.bytes,(uint8_t*)&tile,sizeof tile))fault(9);
             bank.ids[slot]=n;
             if(bank.slots)bank.opaqueRows[slot]=solidRows(tile,&bank.usedRows[slot]);
         }
@@ -1283,8 +1283,12 @@ struct Viewer {
                 point(u+i,v+j,d,blend(pixels[(v+j)*256+u+i],c,opacity));
         }
     }
-    void stampScene(Vec3 center,int w,int h,int scale,unsigned opacity){
-        int width=scaleEdge(w,scale),height=scaleEdge(h,scale);
+#if defined(__arm__) && !defined(__clang__)
+    __attribute__((target("thumb"),optimize("Os")))
+#endif
+    void stampScene(Vec3 center,int w,int h,int scale,unsigned opacity,int width=0){
+        if(!width)width=scaleEdge(w,scale);
+        int height=scaleEdge(h,scale);
         if(width<=0||height<=0)return;
         int l=sceneX(center)-width/2,t=sceneY(center)-height/2;
         int dx=w*65536/width,dy=h*65536/height;
@@ -1487,7 +1491,10 @@ struct Viewer {
         return a.handle>=0&&a.turn&&g.room().bodies[a.handle].actor==Bolt;
     }
     static bool fineTurn(const Game& g){
-        return bank.hasTurns&&bank.extra.enabled&&(g.turning()||turningBolt(g))&&!g.ending.controls();
+        // The chest orbit uses lidStep rather than a player turn. Sample
+        // the same intermediate sheets and protect them during catch-up.
+        return bank.hasTurns&&bank.extra.enabled&&!g.ending.controls()&&
+               (g.effect==Reward::Chest||g.turning()||turningBolt(g));
     }
     static int cameraIndex(const Game& g){
         bool fine=fineTurn(g);
@@ -1577,7 +1584,10 @@ struct Viewer {
         }
         liquid(g);
         rainfall(g);
+        gateBeams(g);
+        if(g.effect==Reward::Chest)chestPrize(g);
         if(g.collector.flying||g.assembling||g.collector.opacity()>0)shards(g);
+        if(!g.assembling&&(g.effect==Reward::Cube||g.effect==Reward::Anti||g.effect==Reward::Heart))prize(g);
         if(g.location==AreaTempleOfLove)heart(g);
         if(g.scope.visible())telescope(g);
         if(g.ending.stage==Finale::Capture||g.ending.stage==Finale::Rings||g.ending.white>0)

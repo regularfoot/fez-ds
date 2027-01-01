@@ -20,8 +20,10 @@ nds = source("libnds", "devkitPro/libnds", "b83ba2aecb782d3540753badde6a5ad7428c
 fat = source("fatfs", "zephyrproject-rtos/fatfs", "4f60a12c58c3de4246857ad87c40239ecd93349b")
 for f in ["ff.c", "include/ff.h", "include/ffconf.h", "include/diskio.h"]:
     s = (fat/f).read_text()
+    if f == "ff.c":
+        s += "\n" + (fat/"option/ffunicode.c").read_text()
     if f.endswith("ffconf.h"):
-        for key, val in dict(FF_CODE_PAGE=437, FF_USE_FASTSEEK=1, FF_FS_NORTC=1, FF_FS_MINIMIZE=2).items():
+        for key, val in dict(FF_CODE_PAGE=437, FF_USE_LFN=1, FF_LFN_UNICODE=2, FF_USE_FASTSEEK=1, FF_FS_NORTC=1, FF_FS_MINIMIZE=2).items():
             s, n = re.subn(r"^#define "+key+r"\s+\d+", "#define %s %d" % (key,val), s, flags=re.M)
             assert n == 1
     (out/Path(f).name).write_text(s)

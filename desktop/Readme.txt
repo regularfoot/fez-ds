@@ -1,4 +1,4 @@
-FEZ DS Builder 1.0.0
+FEZ DS Builder 1.0.1
 
 Extract the entire ZIP into a new local folder. On Windows choose a short
 path such as C:\FEZ. Open FEZ DS Builder and select your installed PC or

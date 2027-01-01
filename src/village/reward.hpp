@@ -8,6 +8,7 @@
 #endif
 namespace reward {
 using namespace fez;
+enum class Prize { Assembly, Gold, Anti, Heart };
 struct Vertex2 {
     int x,y;
     Vertex2 operator+(Vertex2 b)const{return {x+b.x,y+b.y};}
@@ -223,10 +224,10 @@ template<class Paint> struct Canvas {
             }
         }
     }
-    void assembly(float elapsed,int width)const{
+    void assembly(float elapsed,int width,Prize kind=Prize::Assembly,float spin=0)const{
         float time=2.4f+elapsed,r=bounded(.6f+elapsed*.25f);
         float s=r>.70710678f?r*r:r*.70710678f;
-        float u=2*(1-s),yaw=s>.5f?-time*(1+4*u*u):2*elapsed;
+        float u=2*(1-s),yaw=s>.5f?-time*(1+4*u*u):2*(kind==Prize::Assembly?elapsed:spin);
         float power=bounded((s-.95f)*20);
 #if !defined(FEZ_FULL) || !defined(__arm__)
         if(power>0){
@@ -245,10 +246,19 @@ template<class Paint> struct Canvas {
         constexpr float a=.45970084f,b=.88807383f;
         float l=yaw*.5f+.39269908f,rh=yaw*.5f-.39269908f;
         auto prize=CubePose{-a*cosf(l),b*sinf(rh),a*sinf(l),b*cosf(rh)};
+        auto basis=view.axes(prize,.5f);
+        if(kind==Prize::Anti||kind==Prize::Heart){
+            // Preserve the three face intensities of the gold model.
+            for(auto& ink:basis.ink){
+                bool light=ink==0xa7ff,dark=ink==0x823f;
+                ink=kind==Prize::Anti?(light?0xfebd:dark?0xc409:0xf8d5)
+                           :(light?0xce5f:dark?0xa413:0xac9f);
+            }
+        }
 #if defined(FEZ_FULL) && defined(__arm__)
-        Spark::draw(view,view.axes(prize,.5f),time,power,width);
+        Spark::draw(view,basis,time,power,width);
 #else
-        cube(view.center,view.axes(prize,.5f),32);
+        cube(view.center,basis,32);
 #endif
     }
     template<class Scene>__attribute__((noinline)) void draw(const Scene& g,float zoom,int width)const{

@@ -498,6 +498,27 @@ int main(int argc,char** argv){
     }
     assert(f_mount(NULL,"",0)==FR_OK);
     puts(LABEL " SD: 6 foreign profiles and preferences byte-identical");
+    extern const char *launchCommand;
+    extern unsigned launchLength;
+    launchCommand=other;launchLength=strlen(other)+1;
+    assert(!storage_open()); // Wrong game code, even with a valid default ROM.
+    launchCommand="sd:/missing.nds";launchLength=strlen(launchCommand)+1;
+    assert(!storage_open());
+    --launchLength;
+    assert(storage_open()); // Incomplete loader argument falls back to default.
+    assert(f_mount(NULL,"",0)==FR_OK&&f_mount(&fs,"",1)==FR_OK);
+    static const char args[]="sd:/Nintendo DS/Игры/F/FEZ.nds\0second";
+    assert(f_mkdir("/Nintendo DS")==FR_OK&&f_mkdir("/Nintendo DS/Игры")==FR_OK);
+    assert(f_mkdir("/Nintendo DS/Игры/F")==FR_OK&&f_rename(named,args+3)==FR_OK);
+    assert(f_mount(NULL,"",0)==FR_OK);
+    launchCommand=args;launchLength=sizeof args;
+    writes=writesOnBus;
+    assert(storage_open()&&storage_io(DS_ROM,0,bytes,512)&&!memcmp(bytes+12,CODE,4));
+    MusicRequest relocated={MusicReading,0,512,0};
+    assert(storage_music(&relocated,verify)&&!memcmp(bytes,verify,512));
+    assert(storage_io(DS_LOAD,1024,verify,6656)&&!memcmp(verify,save+1024,6656));
+    assert(writes==writesOnBus&&f_mount(NULL,"",0)==FR_OK);
+    puts(LABEL " SD: nested UTF-8 ROM, music, original save, missing and foreign paths OK");
     fclose(source);free(disk);
     assert(remounts==14);
     printf(LABEL " FAT32: %u ROM bytes compared, %u remounts, 3 independent profiles intact\n",total,remounts);

@@ -43,20 +43,45 @@ static bool open_save(unsigned slot,bool create){
     }else if(result!=FR_OK)return false;
     return f_size(out)==SaveSize;
 }
+// The bare-metal launcher has no CRT to split libnds _arg into argv.
+#ifdef STORAGE_TEST
+const char *launchCommand;
+unsigned launchLength;
+#endif
+static const char *launch_path(void){
+#ifndef STORAGE_TEST
+    const volatile unsigned *args=(const volatile unsigned *)0x02fffe70;
+    if(args[0]!=0x5f617267)return NULL;
+    unsigned address=args[1],launchLength=args[2];
+    if(address<0x02000000||address>=0x03000000||launchLength>0x03000000-address)return NULL;
+    const char *launchCommand=(const char *)address;
+#endif
+    const char *p=launchCommand;
+    unsigned n=launchLength;
+    if(!p||!n)return NULL;
+    if(n>=4&&!memcmp(p,"sd:/",4)){p+=3;n-=3;}
+    if(*p!='/')return NULL;
+    for(unsigned i=1;i<n&&i<1024;i++){
+        if(!p[i])return i>4&&p[i-4]=='.'&&(p[i-3]|32)=='n'&&
+            (p[i-2]|32)=='d'&&(p[i-1]|32)=='s'?p:NULL;
+        if(p[i]==':'||p[i]=='\\'||(p[i]=='/'&&p[i-1]=='/'))return NULL;
+    }
+    return NULL;
+}
 bool storage_open(void){
     mounted=false;
+    const char *launch=launch_path();
     if(f_mount(&volume,"",1)!=FR_OK)return false;
-    // Both names fit 8.3. Never mix a new game with the old music
-    // stream, and never fall back on media or filesystem errors.
 #ifdef FEZ_DS_MEDIA
-    const char* path="/roms/FEZ-DS.nds";
+    const char* path=launch?launch:"/roms/FEZ-DS.nds";
     const char* code="FZDC";
-    FRESULT opened=f_open(&game,path,FA_READ);
 #else
+    const char* path=launch?launch:"/roms/FEZ-DSi.nds";
     const char* code="FZDI";
-    const char* path="/roms/FEZ-DSi.nds";
+#endif
     FRESULT opened=f_open(&game,path,FA_READ);
-    if(opened==FR_NO_FILE){
+#ifndef FEZ_DS_MEDIA
+    if(!launch&&opened==FR_NO_FILE){
         path="/roms/Fez.nds";
         opened=f_open(&game,path,FA_READ);
     }

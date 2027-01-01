@@ -654,12 +654,14 @@ struct Scope {
                     int q=-p.along(forward);
                     int d=(q*cp-p.y*sp+10240)>>12;
                     if(d< -9-pad)continue;
-                    int u=p.along(right);
-                    int ex=__builtin_abs(u)-d+(d>>5);
-                    if(ex>18+pad)continue;
+                    // The narrower vertical field rejects more faces in tall rooms.
+                    // Delay the horizontal dot product until they pass this test.
                     int v=(q*sp+p.y*cp+2048)>>12;
                     int ey=__builtin_abs(v)-verticalLimit(d);
                     if(ey>17+pad)continue;
+                    int u=p.along(right);
+                    int ex=__builtin_abs(u)-d+(d>>5);
+                    if(ex>18+pad)continue;
                     if(d>=64&&(ex>3||ey>3)&&
                        !crop.possible(list[j],ex>3?u:0,ey>3?v:0))continue;
                     int n=(d>>4)+(p.pad>>10);if(unsigned(n)>63)n=n<0?0:63;

@@ -28,7 +28,7 @@ if mac:
     with (app/"Contents/Info.plist").open("wb") as file:
         plistlib.dump(dict(CFBundleName="FEZ DS Builder", CFBundleDisplayName="FEZ DS Builder",
             CFBundleIdentifier="com.github.regularfoot.fezds.builder",CFBundlePackageType="APPL",
-            CFBundleVersion="1",CFBundleShortVersionString="1.0.0",CFBundleExecutable="Builder",
+            CFBundleVersion="2",CFBundleShortVersionString="1.0.1",CFBundleExecutable="Builder",
             NSHighResolutionCapable=True),file)
 shutil.copytree(external/"python",base/"python",symlinks=mac,
                 ignore=shutil.ignore_patterns("._*", "__pycache__", "pip", "ensurepip", "pip-*.dist-info", "pip3*"))
@@ -57,7 +57,7 @@ env.update(PYTHONDONTWRITEBYTECODE="1",PYTHONUTF8="1",PATH="/usr/bin:/bin" if ma
            str(Path(os.environ["SystemRoot"])/"System32"))
 for cmd in ([python,"-B","desktop/selftest.py",kit],[exe,"--self-test"]):
     sp.run(cmd,env=env,check=True,timeout=100)
-archive = Path(f"FEZ-DS-Builder-v1.0.0-{arch}.zip")
+archive = Path(f"FEZ-DS-Builder-v1.0.1-{arch}.zip")
 if mac:
     sp.run(["ditto","-c","-k","--norsrc",out,archive],check=True)
 else:

@@ -399,7 +399,7 @@ struct WorldBank {
     }
     Tile* pool=nullptr;
     uint8_t* sheetData=nullptr;
-    unsigned prefix=0,windowAt=~0u;
+    unsigned prefix=0,windowAt=~0u,windowEnd=0;
 #if defined(FEZ_DSI) || defined(FEZ_TWL_TEST)
     turns::Staging warm;
     void warmTurn(){
@@ -443,7 +443,10 @@ struct WorldBank {
             cached=prefix;
             // Intermediate views only live for a few frames. On large
             // maps retain the directory and stream visible tile runs.
-            constexpr unsigned window=8192;
+            // Batch diagonal reads only when all 256 decoded slots still
+            // fit. Tight scenes retain the original 8 KiB window.
+            constexpr unsigned batch=16*1024;
+            unsigned window=index+batch+256*sizeof(Tile)<=space?batch:8192;
             if(!stone&&!aligned()&&s.bytes>=60*1024&&
                index+window+keep*sizeof(Tile)<=space){
                 prefix=index;cached=prefix+window;
@@ -477,17 +480,32 @@ struct WorldBank {
     Stamp* tiles(){return reinterpret_cast<Stamp*>(sheetData);}
     // The pyramid's collision data leaves room only for its tile directory.
     // Fetch individual visible blocks on demand if the sheet does not fit.
-    const uint8_t* compressed(const Stamp& t,uint8_t (&extra)[sizeof(Tile)+64]){
+    static constexpr int NoClip=65536;
+    const uint8_t* compressed(const Stamp& t,uint8_t (&extra)[sizeof(Tile)+64],int x=NoClip,int y=0){
         if(t.offset<=prefix&&t.bytes<=prefix-t.offset)return sheetData+t.offset;
         const auto& s=sheet(orientation);
         if(t.bytes>sizeof extra||t.offset>s.bytes||t.bytes>s.bytes-t.offset)fault(8);
         if(cached>prefix){
             unsigned capacity=cached-prefix;
-            if(t.offset<windowAt||t.offset-windowAt>capacity-t.bytes){
+            if(t.offset<windowAt||t.offset+t.bytes>windowEnd){
                 windowAt=t.offset&~511u;
                 unsigned n=s.bytes-windowAt;
                 if(n>capacity)n=capacity;
-                if(!fetch(entry().local+s.start+windowAt,sheetData+prefix,n))fault(8);
+                windowEnd=windowAt+n;
+                // Only static stamps have final screen coordinates. Trim
+                // unused trailing sectors, never the requested tile. A new
+                // camera position can fetch the tail on a later miss.
+                if(!t.object&&x!=NoClip){
+                    unsigned last=t.offset+t.bytes;
+                    for(auto p=&t+1;p<tiles()+s.count&&p->offset<windowEnd;++p){
+                        if(p->offset>last+4096)break;
+                        if(p->object){last=windowEnd;break;}
+                        if(unsigned(p->x-x+31)<287&&unsigned(p->y-y+31)<223)last=p->offset+p->bytes;
+                    }
+                    last=(last+511)&~511u;
+                    if(last<windowEnd)windowEnd=last;
+                }
+                if(!fetch(entry().local+s.start+windowAt,sheetData+prefix,windowEnd-windowAt))fault(8);
             }
             return sheetData+prefix+(t.offset-windowAt);
         }

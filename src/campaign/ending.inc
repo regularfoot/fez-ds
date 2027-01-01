@@ -121,6 +121,94 @@
             }
         }
     }
+    // OpenTreasure releases the item halfway through the eased orbit.
+    // The existing adventure step alone commits it when the pose ends.
+#if defined(__arm__) && !defined(__clang__)
+    __attribute__((target("thumb"),optimize("Os")))
+#endif
+    void chestPrize(const Game& g){
+        float s=g.lidStep();
+        if(s<=.5f)return;
+        auto p=g.effectPos;
+        p.y+=4*(s-.5f)-.125f;
+        const auto& item=g.room().items[g.acquired];
+        unsigned kind=item.actor();
+        float yaw=-2*(g.effectTime-1)-g.drawAngle()*1.570796327f;
+        float face=cosf(yaw);
+        if(item.artifact()||kind==TreasureMap){
+            // Same 64x64 atlas pages and yaw steps as the inventory.
+            unsigned id=item.artifact()?34+144*(kind-NumberCube)+(reward::rounded(yaw*1.9098593f)%12+12)%12
+                                      :2*item.variant+(face<0);
+            unsigned offset=bank.catalog().treasures+8192*id;
+            if(offset!=gemFrame){
+                if(id>=610||!fetch(offset,sprite,8192))fault(12);
+                gemFrame=offset;
+            }
+            stampScene(p,64,64,512,32,item.artifact()?32:2+int(30*fabsf(face)));
+            return;
+        }
+        int u=x(p),v=y(p);
+        if(kind==SmallKey){
+            int w=2+int(4*fabsf(face));
+            for(int j=-10;j<10;j++)for(int i=-w;i<w;i++){
+                if(unsigned(u+i)>=256||unsigned(v+j)>=192)continue;
+                int a=face<0?-1-i:i;
+                bool gold=j<1?(j< -7||j>=-2||a<2-w||a>=w-2):
+                    (a>=-2&&a<1)||(a>0&&((j>=4&&j<6)||j>=8));
+                if(gold)pixels[(v+j)*256+u+i]=a==-w||j==-10?0xffff:rgb8(0xffcb16);
+            }
+        }else{
+            int w=8+int(3*fabsf(sinf(2*yaw)));
+            iso(u,v,w,kind==AntiCube?rgb8(0xe374ff):rgb8(0xffdc24));
+        }
+    }
+#if defined(__arm__) && !defined(__clang__)
+    __attribute__((target("thumb"),optimize("Os")))
+#endif
+    void prize(const Game& g){
+        using reward::Prize;
+        auto p=g.floatingItem(g.acquired);
+        reward::View camera{p,reward::rounded(4096*co),reward::rounded(4096*si),{x(p)*16,y(p)*16}};
+        auto paint=[&](int u,int v)->Pixel&{return pixels[256*v+u];};
+        reward::Canvas<decltype(paint)>{paint,camera}.assembly(g.effectTime,256,
+            g.effect==Reward::Cube?Prize::Gold:g.effect==Reward::Anti?Prize::Anti:Prize::Heart,g.collector.time);
+    }
+    // Same three moving gradients as lesser.inc. Scale to 16 px per tile,
+    // accumulating each channel independently where the columns converge.
+#if defined(__arm__) && !defined(__clang__)
+    __attribute__((target("thumb"),optimize("Os")))
+#endif
+    void gateBeams(const Game& g){
+        auto& w=g.warp;
+        if(!w.intensity||w.hidden()||!g.room().hasGate())return;
+        auto p=g.room().gatePanel();
+        float t=w.travelling?w.time:0;
+        float power=powf(bounded((t-1)*.5f),3);
+        float length=8*(.9f*powf(bounded((t-3)/1.25f),10)+.1f*power);
+        float collapse=.6f*powf(bounded((t-3)/1.375f),10)+.4f*power;
+        int radius=reward::rounded(8-7*collapse);
+        float height=length+((w.phase==LesserWarp::Rising||w.phase==LesserWarp::Lowering)?.25f+.75f*w.rise():1);
+        float spread=(.75f+.1f*length)*(1-powf(bounded((t-2)*.5f),7));
+        int h=px(4.5f*height);
+        int slope=int(31*65536*w.intensity*w.intensity)/(h*radius);
+        for(int i=0;i<3;i++){
+            float phase=i*1.570796327f;
+            int u=x(p)+px(cosf(.5f*w.clock+phase+t*t)*spread);
+            int bottom=y(p)+px(2-.375f*sinf(w.clock*1.5f+phase)+1.125f*length-(i-1)*.3f-.75f*height);
+            int shift=i*5;
+            for(int j=0;j<h&&j<=bottom;j++){
+                if(bottom-j>=192)continue;
+                int gain=slope*(h-j);
+                for(int k=1-radius;k<radius;k++)if(unsigned(u+k)<256){
+                    auto& dst=pixels[(bottom-j)*256+u+k];
+                    int light=(gain*(radius-(k<0?-k:k))+32768)>>16;
+                    if(!light)continue;
+                    int c=((dst>>shift)&31)+light;
+                    dst=(dst&~(31<<shift))|0x8000|((c>31?31:c)<<shift);
+                }
+            }
+        }
+    }
     void shards(const Game& g){
         if(!g.assembling&&!g.collector.flying&&!(g.receivedBits()&7))return;
         auto center=g.assembling?g.effectPos:g.collectorPos();
